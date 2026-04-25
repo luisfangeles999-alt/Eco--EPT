@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoEscuela PET — Simulador</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde: #2d6a4f;
+    --verde-claro: #52b788;
+    --verde-neon: #74c69d;
+    --crema: #f0f4e8;
+    --oscuro: #1b2d24;
+    --cafe: #b5838d;
+    --accent: #d4e09b;
+    --blanco: #fafff5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--oscuro);
+    color: var(--blanco);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(27,45,36,0.95);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(116,198,157,0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    color: var(--verde-neon);
+    letter-spacing: -0.5px;
+  }
+
+  .nav-logo span { color: var(--accent); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.3rem;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50px;
+    padding: 0.3rem;
+  }
+
+  .nav-tab {
+    padding: 0.5rem 1.2rem;
+    border-radius: 50px;
+    border: none;
+    background: transparent;
+    color: rgba(250,255,245,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .nav-tab.active, .nav-tab:hover {
+    background: var(--verde);
+    color: var(--blanco);
+  }
+
+  /* SECTIONS */
+  .section { display: none; animation: fadeUp 0.4s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(82,183,136,0.15) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.5; }
+    50% { transform: translate(-50%,-50%) scale(1.1); opacity: 1; }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(116,198,157,0.15);
+    border: 1px solid rgba(116,198,157,0.4);
+    color: var(--verde-neon);
+    padding: 0.4rem 1.2rem;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+
+  .hero h1 .green { color: var(--verde-neon); }
+  .hero h1 .accent { color: var(--accent); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: rgba(250,255,245,0.6);
+    max-width: 520px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--verde-neon);
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: rgba(250,255,245,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cta-btn {
+    background: var(--verde-neon);
+    color: var(--oscuro);
+    border: none;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.5px;
+  }
+
+  .cta-btn:hover {
+    background: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(116,198,157,0.3);
+  }
+
+  /* FLOATING BOTTLES */
+  .bottle-bg {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.06;
+    animation: float linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes float {
+    from { transform: translateY(110vh) rotate(0deg); opacity: 0.06; }
+    to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* PROCESO */
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+    padding: 3rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .process-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(116,198,157,0.15);
+    border-radius: 20px;
+    padding: 2rem;
+    transition: all 0.3s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .process-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(116,198,157,0.08) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .process-card:hover { transform: translateY(-6px); border-color: rgba(116,198,157,0.4); }
+  .process-card:hover::before { opacity: 1; }
+
+  .step-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: rgba(116,198,157,0.2);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+
+  .step-icon { font-size: 2rem; margin-bottom: 0.8rem; display: block; }
+
+  .step-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--verde-neon);
+    margin-bottom: 0.5rem;
+  }
+
+  .step-desc {
+    font-size: 0.875rem;
+    color: rgba(250,255,245,0.6);
+    line-height: 1.6;
+  }
+
+  /* SECCION TITLES */
+  .section-header {
+    text-align: center;
+    padding: 4rem 2rem 2rem;
+  }
+
+  .section-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    color: var(--blanco);
+  }
+
+  .section-header h2 span { color: var(--verde-neon); }
+
+  .section-header p {
+    color: rgba(250,255,245,0.5);
+    margin-top: 0.7rem;
+    font-size: 0.95rem;
+  }
+
+  /* SIMULADOR */
+  .sim-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 3rem 4rem;
+  }
+
+  .sim-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(116,198,157,0.2);
+    border-radius: 24px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .sim-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--verde-neon);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .sim-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--verde-neon);
+    border-radius: 50%;
+  }
+
+  .slider-group { margin-bottom: 1.5rem; }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  .slider-label span:first-child { color: rgba(250,255,245,0.7); }
+  .slider-label span:last-child {
+    color: var(--verde-neon);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+
+  input[type=range] {
+    width: 100%;
+    -webkit-appearance: none;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--verde-neon);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(116,198,157,0.5);
+    transition: transform 0.2s;
+  }
+
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+  }
+
+  .result-card {
+    background: rgba(116,198,157,0.08);
+    border: 1px solid rgba(116,198,157,0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s;
+  }
+
+  .result-card:hover { background: rgba(116,198,157,0.12); }
+
+  .result-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--verde-neon);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .result-label {
+    font-size: 0.75rem;
+    color: rgba(250,255,245,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* MISION VISION */
+  .mv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem 3rem 4rem;
+  }
+
+  .mv-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(116,198,157,0.2);
+    border-radius: 24px;
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mv-card::after {
+    content: attr(data-letter);
+    position: absolute;
+    bottom: -20px; right: 10px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 8rem;
+    color: rgba(116,198,157,0.06);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .mv-tag {
+    display: inline-block;
+    background: rgba(116,198,157,0.15);
+    color: var(--verde-neon);
+    border-radius: 50px;
+    padding: 0.3rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 1.5rem;
+  }
+
+  .mv-text {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: rgba(250,255,245,0.75);
+    font-style: italic;
+  }
+
+  .mv-points {
+    list-style: none;
+    margin-top: 1.5rem;
+  }
+
+  .mv-points li {
+    padding: 0.5rem 0;
+    color: rgba(250,255,245,0.65);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .mv-points li::before { content: '→'; color: var(--verde-neon); flex-shrink: 0; }
+
+  /* COMPETENCIA */
+  .ranking-box {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 2rem 3rem 4rem;
+  }
+
+  .ranking-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 0.8rem 1.5rem;
+    background: rgba(116,198,157,0.1);
+    border-radius: 12px;
+    font-size: 0.75rem;
+    color: rgba(250,255,245,0.4);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .salon-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(116,198,157,0.1);
+    border-radius: 14px;
+    margin-bottom: 0.7rem;
+    transition: all 0.3s;
+    cursor: default;
+  }
+
+  .salon-row:hover { background: rgba(116,198,157,0.07); border-color: rgba(116,198,157,0.25); }
+
+  .salon-pos {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    width: 30px;
+    text-align: center;
+  }
+
+  .pos-1 { color: #ffd700; }
+  .pos-2 { color: #c0c0c0; }
+  .pos-3 { color: #cd7f32; }
+  .pos-other { color: rgba(250,255,245,0.3); }
+
+  .salon-name {
+    flex: 1;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .salon-bar-wrap {
+    flex: 2;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50px;
+    height: 8px;
+    overflow: hidden;
+  }
+
+  .salon-bar {
+    height: 100%;
+    border-radius: 50px;
+    background: linear-gradient(90deg, var(--verde), var(--verde-neon));
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .salon-kg {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: var(--verde-neon);
+    font-size: 0.95rem;
+    width: 60px;
+    text-align: right;
+  }
+
+  .refresh-btn {
+    display: block;
+    margin: 2rem auto 0;
+    background: transparent;
+    border: 1px solid rgba(116,198,157,0.4);
+    color: var(--verde-neon);
+    padding: 0.8rem 2rem;
+    border-radius: 50px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s;
+    font-size: 0.9rem;
+  }
+
+  .refresh-btn:hover {
+    background: rgba(116,198,157,0.1);
+    transform: translateY(-2px);
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 3rem;
+    border-top: 1px solid rgba(116,198,157,0.1);
+    color: rgba(250,255,245,0.3);
+    font-size: 0.8rem;
+  }
+
+  footer strong { color: var(--verde-neon); }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    nav { padding: 1rem; }
+    .nav-tabs { display: none; }
+    .mv-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
+    .process-grid { padding: 1.5rem; }
+    .sim-container, .ranking-box { padding: 1.5rem; }
+    .mv-grid { padding: 1.5rem; }
+  }
+
+  /* MOBILE NAV */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(27,45,36,0.97);
+    border-top: 1px solid rgba(116,198,157,0.2);
+    padding: 0.8rem 1rem;
+    z-index: 200;
+    justify-content: space-around;
+    backdrop-filter: blur(10px);
+  }
+
+  .mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    background: none;
+    border: none;
+    color: rgba(250,255,245,0.4);
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    padding: 0.3rem 0.8rem;
+  }
+
+  .mobile-nav-btn .ico { font-size: 1.3rem; }
+  .mobile-nav-btn.active { color: var(--verde-neon); }
+
+  @media (max-width: 700px) {
+    .mobile-nav { display: flex; }
+    body { padding-bottom: 70px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Botellas flotantes decorativas -->
+<div class="bottle-bg" style="left:10%;animation-duration:12s;animation-delay:0s;font-size:2rem;">♻️</div>
+<div class="bottle-bg" style="left:25%;animation-duration:16s;animation-delay:3s;">🧴</div>
+<div class="bottle-bg" style="left:55%;animation-duration:14s;animation-delay:7s;font-size:1.8rem;">♻️</div>
+<div class="bottle-bg" style="left:75%;animation-duration:11s;animation-delay:2s;">🌿</div>
+<div class="bottle-bg" style="left:88%;animation-duration:18s;animation-delay:5s;font-size:2.5rem;">♻️</div>
+
+<nav>
+  <div class="nav-logo">Eco<span>Escuela</span> PET</div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('inicio')">Inicio</button>
+    <button class="nav-tab" onclick="showSection('proceso')">Proceso</button>
+    <button class="nav-tab" onclick="showSection('simulador')">Simulador</button>
+    <button class="nav-tab" onclick="showSection('mision')">Misión & Visión</button>
+    <button class="nav-tab" onclick="showSection('ranking')">Ranking</button>
+  </div>
+</nav>
+
+<!-- INICIO -->
+<div class="section active" id="inicio">
+  <div class="hero">
+    <div class="hero-badge">Emprendimiento Escolar · UAEMex Texcoco</div>
+    <h1>
+      <span class="green">Recicla</span><br>
+      tu<br>
+      <span class="accent">Escuela</span>
+    </h1>
+    <p class="hero-sub">Recolectamos, clasificamos y vendemos el PET generado en la escuela. Las ganancias regresan a los estudiantes. Simple, sostenible y rentable.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num" id="stat1">0</span>
+        <span class="stat-label">Kg PET / mes</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat2">$0</span>
+        <span class="stat-label">Ingresos mensuales</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="stat3">0</span>
+        <span class="stat-label">Botellas rescatadas</span>
+      </div>
+    </div>
+    <button class="cta-btn" onclick="showSection('simulador')">Ver Simulador →</button>
+  </div>
+</div>
+
+<!-- PROCESO -->
+<div class="section" id="proceso">
+  <div class="section-header">
+    <h2>Cómo <span>funciona</span></h2>
+    <p>El ciclo completo del PET: de la escuela a la industria recicladora</p>
+  </div>
+  <div class="process-grid">
+    <div class="process-card">
+      <div class="step-num">01</div>
+      <span class="step-icon">🏫</span>
+      <div class="step-title">Recolección en aulas</div>
+      <div class="step-desc">Cada salón tiene un contenedor exclusivo para PET. Los alumnos depositan sus botellas durante el día escolar.</div>
+    </div>
+    <div class="process-card">
+      <div class="step-num">02</div>
+      <span class="step-icon">⚖️</span>
+      <div class="step-title">Pesaje y registro</div>
+      <div class="step-desc">Al final de la semana, el equipo recolecta y pesa el material por salón. Se registra en el sistema de competencia.</div>
+    </div>
+    <div class="process-card">
+      <div class="step-num">03</div>
+      <span class="step-icon">🗜️</span>
+      <div class="step-title">Compactación</div>
+      <div class="step-desc">Las botellas se comprimen para reducir volumen y facilitar su almacenamiento hasta reunir suficiente material.</div>
+    </div>
+    <div class="process-card">
+      <div class="step-num">04</div>
+      <span class="step-icon">🤝</span>
+      <div class="step-title">Venta al reciclador</div>
+      <div class="step-desc">El PET compactado se vende a empresas recicladoras. El precio varía entre $3–$8 pesos por kilogramo.</div>
+    </div>
+    <div class="process-card">
+      <div class="step-num">05</div>
+      <span class="step-icon">💰</span>
+      <div class="step-title">Reinversión escolar</div>
+      <div class="step-desc">Las ganancias se destinan a necesidades de la comunidad estudiantil: materiales, eventos o infraestructura.</div>
+    </div>
+    <div class="process-card">
+      <div class="step-num">06</div>
+      <span class="step-icon">🌱</span>
+      <div class="step-title">Expansión</div>
+      <div class="step-desc">Con el modelo probado, se replica en otras escuelas de la zona generando empleos estudiantiles e impacto ambiental mayor.</div>
+    </div>
+  </div>
+</div>
+
+<!-- SIMULADOR FINANCIERO -->
+<div class="section" id="simulador">
+  <div class="section-header">
+    <h2>Simulador <span>financiero</span></h2>
+    <p>Ajusta los parámetros y ve el impacto real de tu empresa</p>
+  </div>
+  <div class="sim-container">
+    <div class="sim-box">
+      <div class="sim-title">Parámetros del negocio</div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Salones participantes</span>
+          <span id="lbl-salones">15 salones</span>
+        </div>
+        <input type="range" min="5" max="40" value="15" id="sl-salones" oninput="calcular()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Kg PET por salón / semana</span>
+          <span id="lbl-kg">2.5 kg</span>
+        </div>
+        <input type="range" min="0.5" max="10" step="0.5" value="2.5" id="sl-kg" oninput="calcular()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>Precio de venta ($ / kg)</span>
+          <span id="lbl-precio">$5.00</span>
+        </div>
+        <input type="range" min="3" max="8" step="0.5" value="5" id="sl-precio" oninput="calcular()">
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-label">
+          <span>% participación de alumnos</span>
+          <span id="lbl-part">70%</span>
+        </div>
+        <input type="range" min="30" max="100" value="70" id="sl-part" oninput="calcular()">
+      </div>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <span class="result-num" id="res-kg">—</span>
+        <span class="result-label">Kg PET / mes</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num" id="res-ing">—</span>
+        <span class="result-label">Ingresos mensuales</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num" id="res-anual">—</span>
+        <span class="result-label">Ingresos anuales</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num" id="res-bot">—</span>
+        <span class="result-label">Botellas rescatadas / mes</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num" id="res-co2">—</span>
+        <span class="result-label">kg CO₂ evitados / mes</span>
+      </div>
+      <div class="result-card">
+        <span class="result-num" id="res-5yr">—</span>
+        <span class="result-label">Proyección 5 años (10 escuelas)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MISIÓN Y VISIÓN -->
+<div class="section" id="mision">
+  <div class="section-header">
+    <h2>Misión <span>&</span> Visión</h2>
+    <p>Los pilares que guían EcoEscuela PET</p>
+  </div>
+  <div class="mv-grid">
+    <div class="mv-card" data-letter="M">
+      <div class="mv-tag">Misión</div>
+      <p class="mv-text">"Gestionar eficientemente los residuos de plástico generados en la escuela, recolectándolos, procesándolos y vendiéndolos a la industria recicladora, para reducir la contaminación y generar recursos económicos que se reinviertan en la comunidad estudiantil."</p>
+      <ul class="mv-points">
+        <li>Operamos directamente dentro de la escuela</li>
+        <li>Sistema de competencia entre salones para motivar</li>
+        <li>Ganancias 100% reinvertidas en los estudiantes</li>
+        <li>Recolección activa, no pasiva</li>
+      </ul>
+    </div>
+    <div class="mv-card" data-letter="V">
+      <div class="mv-tag">Visión</div>
+      <p class="mv-text">"Ser una empresa de reciclaje consolidada en el ámbito educativo, reconocida por nuestra capacidad de acopio y por convertir los residuos plásticos de las escuelas en una fuente de ingresos sostenible, contribuyendo activamente a la economía circular y al cuidado del medio ambiente."</p>
+      <ul class="mv-points">
+        <li>Líderes en reciclaje escolar en la zona</li>
+        <li>100% del PET de la escuela reciclado</li>
+        <li>Expansión a más escuelas en 5 años</li>
+        <li>Empleos para estudiantes e ingresos sostenibles</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- RANKING DE SALONES -->
+<div class="section" id="ranking">
+  <div class="section-header">
+    <h2>Ranking de <span>salones</span></h2>
+    <p>Sistema de competencia semanal — ¿Quién recicla más?</p>
+  </div>
+  <div class="ranking-box">
+    <div class="ranking-header">
+      <span>Posición</span>
+      <span>Salón</span>
+      <span>Progreso</span>
+      <span>Kg</span>
+    </div>
+    <div id="ranking-list"></div>
+    <button class="refresh-btn" onclick="generarRanking()">↻ Actualizar semana</button>
+  </div>
+</div>
+
+<footer>
+  <p>EcoEscuela PET · <strong>Angeles Chávez Luis Fernando</strong> · Grupo 11 Matutino · 6to Semestre</p>
+  <p style="margin-top:0.5rem">UAEMex Plantel Texcoco · Desarrollo Emprendedor 2026</p>
+</footer>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav">
+  <button class="mobile-nav-btn active" onclick="showSection('inicio',this)"><span class="ico">🏠</span>Inicio</button>
+  <button class="mobile-nav-btn" onclick="showSection('proceso',this)"><span class="ico">♻️</span>Proceso</button>
+  <button class="mobile-nav-btn" onclick="showSection('simulador',this)"><span class="ico">📊</span>Sim.</button>
+  <button class="mobile-nav-btn" onclick="showSection('mision',this)"><span class="ico">🎯</span>Misión</button>
+  <button class="mobile-nav-btn" onclick="showSection('ranking',this)"><span class="ico">🏆</span>Ranking</button>
+</div>
+
+<script>
+  // Navegación
+  function showSection(id, mobileBtn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach((t,i) => {
+      const ids = ['inicio','proceso','simulador','mision','ranking'];
+      t.classList.toggle('active', ids[i] === id);
+    });
+    if(mobileBtn) {
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+      mobileBtn.classList.add('active');
+    }
+    window.scrollTo(0,0);
+  }
+
+  // Contador animado hero
+  function animateCount(el, target, prefix='', suffix='', decimals=0) {
+    let start = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      start += step;
+      if(start >= target) { start = target; clearInterval(timer); }
+      el.textContent = prefix + (decimals ? start.toFixed(decimals) : Math.round(start)) + suffix;
+    }, 30);
+  }
+
+  setTimeout(() => {
+    animateCount(document.getElementById('stat1'), 150, '', ' kg');
+    animateCount(document.getElementById('stat2'), 750, '$');
+    animateCount(document.getElementById('stat3'), 5000, '', '');
+  }, 500);
+
+  // Simulador
+  function calcular() {
+    const salones = +document.getElementById('sl-salones').value;
+    const kg = +document.getElementById('sl-kg').value;
+    const precio = +document.getElementById('sl-precio').value;
+    const part = +document.getElementById('sl-part').value / 100;
+
+    document.getElementById('lbl-salones').textContent = salones + ' salones';
+    document.getElementById('lbl-kg').textContent = kg.toFixed(1) + ' kg';
+    document.getElementById('lbl-precio').textContent = '$' + precio.toFixed(2);
+    document.getElementById('lbl-part').textContent = Math.round(part*100) + '%';
+
+    const kgMes = salones * kg * 4 * part;
+    const ingMes = kgMes * precio;
+    const ingAnual = ingMes * 12;
+    const botellas = Math.round(kgMes / 0.025);
+    const co2 = (kgMes * 1.5).toFixed(0);
+    const cinco = (ingAnual * 5 * 10).toLocaleString('es-MX', {maximumFractionDigits:0});
+
+    document.getElementById('res-kg').textContent = kgMes.toFixed(0) + ' kg';
+    document.getElementById('res-ing').textContent = '$' + ingMes.toFixed(0);
+    document.getElementById('res-anual').textContent = '$' + ingAnual.toFixed(0);
+    document.getElementById('res-bot').textContent = botellas.toLocaleString();
+    document.getElementById('res-co2').textContent = co2 + ' kg';
+    document.getElementById('res-5yr').textContent = '$' + cinco;
+  }
+
+  calcular();
+
+  // Ranking
+  const salones = ['Pablo Neruda','Carmen Serdán','Isaac Newton','Albert Einstein','Juan Rulfo','Octavio Paz','Marie Curie','Emiliano Zapata','Sor Juana Inés de la Cruz','Juan Kepler','Louis Pasteur','Jaime Sabines','José Revueltas'];
+
+  function generarRanking() {
+    const data = salones.map((s, i) => ({
+      nombre: s,
+      kg: i === 0
+        ? +(Math.random() * 3 + 13).toFixed(1)
+        : +(Math.random() * 11 + 1).toFixed(1)
+    })).sort((a,b) => b.kg - a.kg);
+
+    const max = data[0].kg;
+    const posClass = ['pos-1','pos-2','pos-3'];
+    const posEmoji = ['🥇','🥈','🥉'];
+
+    document.getElementById('ranking-list').innerHTML = data.map((row, i) => `
+      <div class="salon-row">
+        <div class="salon-pos ${i < 3 ? posClass[i] : 'pos-other'}">${i < 3 ? posEmoji[i] : (i+1)}</div>
+        <div class="salon-name">${row.nombre}</div>
+        <div class="salon-bar-wrap">
+          <div class="salon-bar" style="width:${(row.kg/max*100)}%"></div>
+        </div>
+        <div class="salon-kg">${row.kg} kg</div>
+      </div>
+    `).join('');
+  }
+
+  generarRanking();
+</script>
+</body>
+</html>
